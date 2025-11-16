@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneReal Report Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --warning: #ffcc00;
+            --danger: #dc3545;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            animation: pulse 2s infinite;
+        }
+
+        .logo i {
+            font-size: 60px;
+            color: var(--primary);
+        }
+
+        #splash-screen h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-align: center;
+            animation: fadeIn 1.5s ease;
+        }
+
+        #splash-screen p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+            animation: fadeIn 2s ease;
+        }
+
+        /* Developer Screen */
+        #developer-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transition: opacity 0.8s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #developer-screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .developer-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            animation: scaleIn 0.8s ease;
+        }
+
+        .developer-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 50px;
+            box-shadow: var(--shadow);
+        }
+
+        .developer-name {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .developer-title {
+            color: var(--dark);
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+        }
+
+        .rating-section {
+            margin: 30px 0;
+        }
+
+        .rating-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .star {
+            font-size: 2.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+        }
+
+        .star.active {
+            color: var(--warning);
+        }
+
+        .rating-message {
+            font-size: 1.2rem;
+            font-weight: 600;
+            min-height: 30px;
+            margin-top: 10px;
+            transition: var(--transition);
+        }
+
+        .continue-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+
+        .continue-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Main App */
+        #app {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            animation: slideDown 0.8s ease;
+        }
+
+        header h1 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            animation: slideUp 0.8s ease;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: var(--transition);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            animation: slideUp 0.5s ease;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--dark);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .students-list {
+            margin-top: 20px;
+        }
+
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e1e5ee;
+            transition: var(--transition);
+        }
+
+        .student-item:hover {
+            background: #f8f9fa;
+        }
+
+        .student-name {
+            font-weight: 600;
+        }
+
+        .student-actions button {
+            margin-left: 10px;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .subject-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .subject-card i {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .subject-card h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .score-entry {
+            margin-top: 20px;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e1e5ee;
+        }
+
+        .score-input {
+            width: 80px;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5ee;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .grade-1 { background-color: #d4edda; }
+        .grade-2 { background-color: #c3e6cb; }
+        .grade-3 { background-color: #ffeaa7; }
+        .grade-4 { background-color: #ffdc7e; }
+        .grade-5 { background-color: #fff3cd; }
+        .grade-6 { background-color: #f8d7da; }
+        .grade-7 { background-color: #f1b0b7; }
+        .grade-8 { background-color: #e9ecef; }
+        .grade-9 { background-color: #e2e3e5; }
+
+        .report-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .report-header h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .report-header p {
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes sparkle {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fireworks {
+            0% { transform: translateY(0) scale(0); opacity: 1; }
+            50% { transform: translateY(-20px) scale(1); opacity: 1; }
+            100% { transform: translateY(-40px) scale(0); opacity: 0; }
+        }
+
+        .bounce {
+            animation: bounce 0.5s;
+        }
+
+        .sparkle {
+            animation: sparkle 0.5s;
+        }
+
+        .fireworks {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fireworks 1s forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-bottom: 10px;
+            }
+            
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <h1>OneReal Report Generator</h1>
+        <p>Creating professional student reports</p>
+        <p>Developer: Evans Debrah </p>
+    </div>
+
+    <!-- Developer Screen -->
+    <div id="developer-screen">
+        <div class="developer-card">
+            <div class="developer-avatar">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <h2 class="developer-name">ONEREAL IT</h2>
+            <p class="developer-title">DEVELOPMENT</p>
+            
+            <div class="rating-section">
+                <p class="rating-title">Rate the Developer</p>
+                <div class="stars">
+                    <div class="star" data-rating="1"><i class="fas fa-star"></i></div>
+                    <div class="star" data-rating="2"><i class="fas fa-star"></i></div>
+                    <div class="star" data-rating="3"><i class="fas fa-star"></i></div>
+                    <div class="star" data-rating="4"><i class="fas fa-star"></i></div>
+                    <div class="star" data-rating="5"><i class="fas fa-star"></i></div>
+                </div>
+                <div class="rating-message" id="ratingMessage"></div>
+            </div>
+            
+            <button class="continue-btn" id="continueBtn">Continue to App</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app">
+        <div class="container">
+            <header>
+                <h1>OneReal Report Generator</h1>
+                <p>THE LIVING SPRING SCHOOL - BECE November 2025 Mock - BASIC 9</p>
+            </header>
+
+            <div class="tabs">
+                <div class="tab active" data-tab="students">Manage Students</div>
+                <div class="tab" data-tab="subjects">Enter Scores</div>
+                <div class="tab" data-tab="general">General Report</div>
+                <div class="tab" data-tab="individual">Individual Reports</div>
+            </div>
+
+            <!-- Manage Students Tab -->
+            <div class="tab-content active" id="students">
+                <div class="card">
+                    <h2>Add Students to Class</h2>
+                    <div class="form-group">
+                        <label for="studentName">Student Name</label>
+                        <input type="text" id="studentName" placeholder="Enter student name">
+                    </div>
+                    <button class="btn" id="addStudent">Add Student</button>
+
+                    <div class="students-list" id="studentsList">
+                        <!-- Students will be listed here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enter Scores Tab -->
+            <div class="tab-content" id="subjects">
+                <div class="card">
+                    <h2>Select Subject to Enter Scores</h2>
+                    <div class="subjects-grid" id="subjectsGrid">
+                        <!-- Subjects will be listed here -->
+                    </div>
+                </div>
+
+                <div class="card" id="scoreEntryCard" style="display: none;">
+                    <h2 id="subjectTitle">Enter Scores for <span id="currentSubject"></span></h2>
+                    <div class="score-entry" id="scoreEntry">
+                        <!-- Score entry form will be here -->
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-success" id="saveScores">Save Scores</button>
+                        <button class="btn btn-danger" id="cancelScores">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- General Report Tab -->
+            <div class="tab-content" id="general">
+                <div class="card">
+                    <div class="report-header">
+                        <h1>THE LIVING SPRING SCHOOL</h1>
+                        <h2>BECE November 2025 Mock Examination Results - BASIC 9</h2>
+                    </div>
+                    <button class="btn" id="generateReport">Generate General Report</button>
+                    <button class="btn btn-success" id="downloadReport">Download Report</button>
+                    
+                    <div id="reportContainer">
+                        <!-- Report will be generated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Individual Reports Tab -->
+            <div class="tab-content" id="individual">
+                <div class="card">
+                    <h2>Generate Individual Student Report</h2>
+                    <div class="form-group">
+                        <label for="studentSelect">Select Student</label>
+                        <select id="studentSelect">
+                            <option value="">-- Select a student --</option>
+                        </select>
+                    </div>
+                    <button class="btn" id="generateIndividual">Generate Report</button>
+                    <button class="btn btn-success" id="downloadIndividual">Download Report</button>
+                    
+                    <div id="individualReportContainer">
+                        <!-- Individual report will be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Define subjects and grading system
+        const subjects = [
+            "English Language", 
+            "Mathematics", 
+            "Integrated Science", 
+            "Social Studies", 
+            "Computing", 
+            "French", 
+            "Asante Twi", 
+            "R.M.E", 
+            "Career Technology"
+        ];
+
+        const gradingSystem = [
+            { min: 90, max: 100, grade: "1", remark: "Excellent" },
+            { min: 80, max: 89, grade: "2", remark: "Very Good" },
+            { min: 75, max: 79, grade: "3", remark: "Good" },
+            { min: 70, max: 74, grade: "4", remark: "Above Average" },
+            { min: 65, max: 69, grade: "5", remark: "Average" },
+            { min: 60, max: 64, grade: "6", remark: "Fair" },
+            { min: 55, max: 59, grade: "7", remark: "Satisfactory" },
+            { min: 50, max: 54, grade: "8", remark: "Weak" },
+            { min: 0, max: 49, grade: "9", remark: "Fail" }
+        ];
+
+        // Core subjects for BECE grading
+        const coreSubjects = [
+            "English Language", 
+            "Mathematics", 
+            "Integrated Science", 
+            "Social Studies"
+        ];
+
+        // Initialize data
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let scores = JSON.parse(localStorage.getItem('scores')) || {};
+
+        // DOM Elements
+        const splashScreen = document.getElementById('splash-screen');
+        const developerScreen = document.getElementById('developer-screen');
+        const app = document.getElementById('app');
+        const stars = document.querySelectorAll('.star');
+        const ratingMessage = document.getElementById('ratingMessage');
+        const continueBtn = document.getElementById('continueBtn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const studentNameInput = document.getElementById('studentName');
+        const addStudentBtn = document.getElementById('addStudent');
+        const studentsList = document.getElementById('studentsList');
+        const subjectsGrid = document.getElementById('subjectsGrid');
+        const scoreEntryCard = document.getElementById('scoreEntryCard');
+        const currentSubject = document.getElementById('currentSubject');
+        const scoreEntry = document.getElementById('scoreEntry');
+        const saveScoresBtn = document.getElementById('saveScores');
+        const cancelScoresBtn = document.getElementById('cancelScores');
+        const generateReportBtn = document.getElementById('generateReport');
+        const downloadReportBtn = document.getElementById('downloadReport');
+        const reportContainer = document.getElementById('reportContainer');
+        const studentSelect = document.getElementById('studentSelect');
+        const generateIndividualBtn = document.getElementById('generateIndividual');
+        const downloadIndividualBtn = document.getElementById('downloadIndividual');
+        const individualReportContainer = document.getElementById('individualReportContainer');
+
+        // Subject icons
+        const subjectIcons = {
+            "English Language": "fa-language",
+            "Mathematics": "fa-calculator",
+            "Integrated Science": "fa-flask",
+            "Social Studies": "fa-globe-americas",
+            "Computing": "fa-laptop-code",
+            "French": "fa-flag",
+            "Asante Twi": "fa-comments",
+            "R.M.E": "fa-pray",
+            "Career Technology": "fa-tools"
+        };
+
+        // Rating messages based on stars
+        const ratingMessages = {
+            1: "Thanks for the feedback. I'll work harder!",
+            2: "Thank you. I'll improve my skills!",
+            3: "Thank you for your rating!",
+            4: "Thank you! Glad you like my work!",
+            5: "Thank you so much! You made my day! ✨"
+        };
+
+        // Initialize the app
+        function init() {
+            // Show splash screen for 3 seconds
+            setTimeout(() => {
+                splashScreen.style.opacity = '0';
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                    developerScreen.classList.add('active');
+                }, 800);
+            }, 3000);
+
+            // Initialize subjects grid
+            renderSubjectsGrid();
+            
+            // Initialize students list
+            renderStudentsList();
+            
+            // Initialize student select
+            updateStudentSelect();
+            
+            // Set up event listeners
+            setupEventListeners();
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Star rating
+            stars.forEach(star => {
+                star.addEventListener('click', handleStarClick);
+                star.addEventListener('mouseover', handleStarHover);
+            });
+
+            // Continue button
+            continueBtn.addEventListener('click', () => {
+                developerScreen.style.opacity = '0';
+                setTimeout(() => {
+                    developerScreen.classList.remove('active');
+                    app.style.display = 'block';
+                    setTimeout(() => {
+                        app.style.opacity = '1';
+                    }, 50);
+                }, 800);
+            });
+
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+
+            // Add student
+            addStudentBtn.addEventListener('click', addStudent);
+            studentNameInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addStudent();
+            });
+
+            // Save scores
+            saveScoresBtn.addEventListener('click', saveScores);
+            cancelScoresBtn.addEventListener('click', cancelScoreEntry);
+
+            // Generate reports
+            generateReportBtn.addEventListener('click', generateGeneralReport);
+            downloadReportBtn.addEventListener('click', downloadGeneralReport);
+            generateIndividualBtn.addEventListener('click', generateIndividualReport);
+            downloadIndividualBtn.addEventListener('click', downloadIndividualReport);
+        }
+
+        // Handle star click
+        function handleStarClick(e) {
+            const rating = parseInt(e.currentTarget.getAttribute('data-rating'));
+            
+            // Update stars
+            stars.forEach(star => {
+                const starRating = parseInt(star.getAttribute('data-rating'));
+                if (starRating <= rating) {
+                    star.classList.add('active');
+                    star.classList.add('sparkle');
+                    setTimeout(() => {
+                        star.classList.remove('sparkle');
+                    }, 500);
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+            
+            // Show rating message
+            ratingMessage.textContent = ratingMessages[rating];
+            ratingMessage.style.color = getRatingColor(rating);
+            
+            // Create fireworks for high ratings
+            if (rating >= 4) {
+                createFireworks();
+            }
+            
+            // Bounce animation for all ratings
+            e.currentTarget.classList.add('bounce');
+            setTimeout(() => {
+                e.currentTarget.classList.remove('bounce');
+            }, 500);
+        }
+
+        // Handle star hover
+        function handleStarHover(e) {
+            const rating = parseInt(e.currentTarget.getAttribute('data-rating'));
+            
+            stars.forEach(star => {
+                const starRating = parseInt(star.getAttribute('data-rating'));
+                if (starRating <= rating) {
+                    star.style.color = '#ffcc00';
+                } else {
+                    star.style.color = '#ddd';
+                }
+            });
+        }
+
+        // Reset stars on mouse leave
+        function resetStars() {
+            stars.forEach(star => {
+                if (!star.classList.contains('active')) {
+                    star.style.color = '#ddd';
+                }
+            });
+        }
+
+        // Get color based on rating
+        function getRatingColor(rating) {
+            switch(rating) {
+                case 1: return '#dc3545';
+                case 2: return '#fd7e14';
+                case 3: return '#ffc107';
+                case 4: return '#20c997';
+                case 5: return '#198754';
+                default: return '#6c757d';
+            }
+        }
+
+        // Create fireworks animation
+        function createFireworks() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 20; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'fireworks';
+                firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.left = `${Math.random() * 100}%`;
+                firework.style.top = `${Math.random() * 100}%`;
+                firework.style.animationDelay = `${Math.random() * 0.5}s`;
+                
+                developerScreen.appendChild(firework);
+                
+                setTimeout(() => {
+                    firework.remove();
+                }, 1000);
+            }
+        }
+
+        // Switch tabs
+        function switchTab(tabId) {
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-tab') === tabId) {
+                    tab.classList.add('active');
+                }
+            });
+
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+                if (content.id === tabId) {
+                    content.classList.add('active');
+                }
+            });
+
+            // Update student select when switching to individual tab
+            if (tabId === 'individual') {
+                updateStudentSelect();
+            }
+        }
+
+        // Add student
+        function addStudent() {
+            const name = studentNameInput.value.trim();
+            if (!name) {
+                alert('Please enter a student name');
+                return;
+            }
+
+            const student = {
+                id: Date.now(),
+                name: name
+            };
+
+            students.push(student);
+            saveStudents();
+            renderStudentsList();
+            studentNameInput.value = '';
+            studentNameInput.focus();
+        }
+
+        // Delete student
+        function deleteStudent(id) {
+            if (confirm('Are you sure you want to delete this student?')) {
+                students = students.filter(student => student.id !== id);
+                saveStudents();
+                renderStudentsList();
+                updateStudentSelect();
+            }
+        }
+
+        // Save students to localStorage
+        function saveStudents() {
+            localStorage.setItem('students', JSON.stringify(students));
+        }
+
+        // Save scores to localStorage
+        function saveScoresToStorage() {
+            localStorage.setItem('scores', JSON.stringify(scores));
+        }
+
+        // Render students list
+        function renderStudentsList() {
+            studentsList.innerHTML = '';
+            
+            if (students.length === 0) {
+                studentsList.innerHTML = '<p>No students added yet.</p>';
+                return;
+            }
+
+            students.forEach(student => {
+                const studentItem = document.createElement('div');
+                studentItem.className = 'student-item';
+                studentItem.innerHTML = `
+                    <div class="student-name">${student.name}</div>
+                    <div class="student-actions">
+                        <button class="btn btn-danger" onclick="deleteStudent(${student.id})">Delete</button>
+                    </div>
+                `;
+                studentsList.appendChild(studentItem);
+            });
+        }
+
+        // Render subjects grid
+        function renderSubjectsGrid() {
+            subjectsGrid.innerHTML = '';
+            
+            subjects.forEach(subject => {
+                const subjectCard = document.createElement('div');
+                subjectCard.className = 'subject-card';
+                subjectCard.setAttribute('data-subject', subject);
+                subjectCard.innerHTML = `
+                    <i class="fas ${subjectIcons[subject]}"></i>
+                    <h3>${subject}</h3>
+                    <p>Click to enter scores</p>
+                `;
+                subjectCard.addEventListener('click', () => openScoreEntry(subject));
+                subjectsGrid.appendChild(subjectCard);
+            });
+        }
+
+        // Open score entry for a subject
+        function openScoreEntry(subject) {
+            if (students.length === 0) {
+                alert('Please add students first');
+                return;
+            }
+
+            currentSubject.textContent = subject;
+            scoreEntry.innerHTML = '';
+            
+            students.forEach(student => {
+                const scoreRow = document.createElement('div');
+                scoreRow.className = 'score-row';
+                const currentScore = scores[subject] && scores[subject][student.id] ? scores[subject][student.id] : '';
+                
+                scoreRow.innerHTML = `
+                    <div class="student-name">${student.name}</div>
+                    <input type="number" class="score-input" min="0" max="100" 
+                           value="${currentScore}" 
+                           data-student-id="${student.id}" 
+                           placeholder="Score">
+                `;
+                scoreEntry.appendChild(scoreRow);
+            });
+
+            scoreEntryCard.style.display = 'block';
+            scoreEntryCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Save scores for a subject
+        function saveScores() {
+            const subject = currentSubject.textContent;
+            const scoreInputs = document.querySelectorAll('.score-input');
+            
+            if (!scores[subject]) {
+                scores[subject] = {};
+            }
+            
+            let allValid = true;
+            scoreInputs.forEach(input => {
+                const studentId = parseInt(input.getAttribute('data-student-id'));
+                const score = parseInt(input.value);
+                
+                if (input.value && (score < 0 || score > 100)) {
+                    allValid = false;
+                    input.style.borderColor = 'var(--danger)';
+                } else {
+                    input.style.borderColor = '';
+                    if (input.value) {
+                        scores[subject][studentId] = score;
+                    } else {
+                        delete scores[subject][studentId];
+                    }
+                }
+            });
+            
+            if (!allValid) {
+                alert('Please enter valid scores between 0 and 100');
+                return;
+            }
+            
+            saveScoresToStorage();
+            alert(`Scores for ${subject} saved successfully!`);
+            cancelScoreEntry();
+        }
+
+        // Cancel score entry
+        function cancelScoreEntry() {
+            scoreEntryCard.style.display = 'none';
+        }
+
+        // Update student select dropdown
+        function updateStudentSelect() {
+            studentSelect.innerHTML = '<option value="">-- Select a student --</option>';
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = student.name;
+                studentSelect.appendChild(option);
+            });
+        }
+
+        // Get grade for a score
+        function getGrade(score) {
+            for (const grade of gradingSystem) {
+                if (score >= grade.min && score <= grade.max) {
+                    return grade;
+                }
+            }
+            return gradingSystem[8]; // Return fail grade by default
+        }
+
+        // Calculate BECE overall grade (4 core subjects + 2 best electives)
+        function calculateBECEGrade(studentId) {
+            // Get all subjects with scores for this student
+            const studentScores = [];
+            
+            subjects.forEach(subject => {
+                if (scores[subject] && scores[subject][studentId] !== undefined) {
+                    const score = scores[subject][studentId];
+                    const grade = getGrade(score);
+                    studentScores.push({
+                        subject,
+                        score,
+                        grade: parseInt(grade.grade), // Convert grade to number for calculation
+                        isCore: coreSubjects.includes(subject)
+                    });
+                }
+            });
+            
+            // Separate core and elective subjects
+            const coreScores = studentScores.filter(item => item.isCore);
+            const electiveScores = studentScores.filter(item => !item.isCore);
+            
+            // Check if we have all 4 core subjects
+            if (coreScores.length < 4) {
+                return {
+                    grade: "Incomplete",
+                    remark: "Missing core subjects",
+                    coreScores,
+                    electiveScores: [],
+                    bestElectives: [],
+                    totalGrade: 0,
+                    isValid: false
+                };
+            }
+            
+            // Sort electives by grade (ascending - lower grade numbers are better) and take best 2
+            electiveScores.sort((a, b) => a.grade - b.grade);
+            const bestElectives = electiveScores.slice(0, 2);
+            
+            // Calculate total grade (sum of grades for 4 cores + 2 best electives)
+            const totalGrade = [...coreScores, ...bestElectives].reduce((sum, item) => sum + item.grade, 0);
+            
+            // Get overall grade based on total grade
+            let overallGrade;
+            if (totalGrade <= 6) overallGrade = { grade: "1", remark: "Excellent" };
+            else if (totalGrade <= 10) overallGrade = { grade: "2", remark: "Very Good" };
+            else if (totalGrade <= 15) overallGrade = { grade: "3", remark: "Good" };
+            else if (totalGrade <= 20) overallGrade = { grade: "4", remark: "Above Average" };
+            else if (totalGrade <= 25) overallGrade = { grade: "5", remark: "Average" };
+            else if (totalGrade <= 30) overallGrade = { grade: "6", remark: "Fair" };
+            else if (totalGrade <= 35) overallGrade = { grade: "7", remark: "Satisfactory" };
+            else if (totalGrade <= 40) overallGrade = { grade: "8", remark: "Weak" };
+            else overallGrade = { grade: "9", remark: "Fail" };
+            
+            return {
+                grade: overallGrade.grade,
+                remark: overallGrade.remark,
+                coreScores,
+                electiveScores,
+                bestElectives,
+                totalGrade,
+                isValid: true
+            };
+        }
+
+        // Generate general report
+        function generateGeneralReport() {
+            if (students.length === 0) {
+                alert('No student data available. Please add students first.');
+                return;
+            }
+
+            // Check if we have scores for all subjects
+            const subjectsWithScores = subjects.filter(subject => 
+                scores[subject] && Object.keys(scores[subject]).length > 0
+            );
+
+            if (subjectsWithScores.length === 0) {
+                alert('No scores available. Please enter scores for at least one subject.');
+                return;
+            }
+
+            // Calculate totals and averages for each student
+            const studentResults = students.map(student => {
+                let total = 0;
+                let subjectCount = 0;
+                const subjectGrades = {};
+
+                subjects.forEach(subject => {
+                    if (scores[subject] && scores[subject][student.id] !== undefined) {
+                        const score = scores[subject][student.id];
+                        total += score;
+                        subjectCount++;
+                        subjectGrades[subject] = {
+                            score: score,
+                            grade: getGrade(score)
+                        };
+                    }
+                });
+
+                const average = subjectCount > 0 ? total / subjectCount : 0;
+
+                return {
+                    ...student,
+                    total,
+                    average,
+                    subjectGrades
+                };
+            });
+
+            // Sort by total score (descending)
+            studentResults.sort((a, b) => b.total - a.total);
+
+            // Generate report HTML
+            let reportHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>Student Name</th>
+            `;
+
+            // Add subject columns
+            subjects.forEach(subject => {
+                reportHTML += `<th>${subject}</th>`;
+            });
+
+            reportHTML += `
+                            <th>Total</th>
+                            <th>Average</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            // Add student rows
+            studentResults.forEach((student, index) => {
+                reportHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${student.name}</td>
+                `;
+
+                // Add subject scores and grades
+                subjects.forEach(subject => {
+                    if (student.subjectGrades[subject]) {
+                        const gradeInfo = student.subjectGrades[subject];
+                        reportHTML += `
+                            <td class="grade-${gradeInfo.grade.grade}">
+                                ${gradeInfo.score} (${gradeInfo.grade.grade})
+                            </td>
+                        `;
+                    } else {
+                        reportHTML += `<td>-</td>`;
+                    }
+                });
+
+                // Add total, average, and remarks
+                const overallGrade = getGrade(student.average);
+                reportHTML += `
+                        <td>${student.total}</td>
+                        <td>${student.average.toFixed(2)}</td>
+                        <td class="grade-${overallGrade.grade}">${overallGrade.remark}</td>
+                    </tr>
+                `;
+            });
+
+            reportHTML += `
+                    </tbody>
+                </table>
+            `;
+
+            reportContainer.innerHTML = reportHTML;
+        }
+
+        // Generate individual report
+        function generateIndividualReport() {
+            const studentId = parseInt(studentSelect.value);
+            
+            if (!studentId) {
+                alert('Please select a student.');
+                return;
+            }
+
+            const student = students.find(s => s.id === studentId);
+            
+            if (!student) {
+                alert('Student not found.');
+                return;
+            }
+
+            // Calculate BECE overall grade
+            const beceResult = calculateBECEGrade(studentId);
+
+            // Generate individual report HTML
+            let reportHTML = `
+                <div class="report-header">
+                    <h1>THE LIVING SPRING SCHOOL</h1>
+                    <h2>BECE November 2025 Mock Examination Results (BASIC 9)</h2>
+                    <h3>Individual Student Report</h3>
+                </div>
+                <div style="margin-bottom: 30px;">
+                    <p><strong>Student Name:</strong> ${student.name}</p>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Score</th>
+                            <th>Grade</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            // Add core subject rows
+            beceResult.coreScores.forEach(subject => {
+                reportHTML += `
+                    <tr>
+                        <td>${subject.subject}</td>
+                        <td class="grade-${subject.grade}">${subject.score}</td>
+                        <td class="grade-${subject.grade}">${subject.grade}</td>
+                        <td class="grade-${subject.grade}">${getGrade(subject.score).remark}</td>
+                    </tr>
+                `;
+            });
+
+            // Add elective subject rows
+            beceResult.electiveScores.forEach(subject => {
+                const isBest = beceResult.bestElectives.some(e => e.subject === subject.subject);
+                reportHTML += `
+                    <tr>
+                        <td>${subject.subject}</td>
+                        <td class="grade-${subject.grade}">${subject.score}</td>
+                        <td class="grade-${subject.grade}">${subject.grade}</td>
+                        <td class="grade-${subject.grade}">${getGrade(subject.score).remark}</td>
+                    </tr>
+                `;
+            });
+
+            // Close the table (BECE Overall row removed)
+            reportHTML += `
+                    </tbody>
+                </table>
+            `;
+
+            // Add Total Aggregate Grade section (keep this)
+            if (beceResult.isValid) {
+                reportHTML += `
+                    <div style="margin-top: 20px; text-align: center;">
+                        <p><strong>Total Aggregate Grade:</strong> ${beceResult.totalGrade}</p>
+                    </div>
+                `;
+            } else {
+                reportHTML += `
+                    <div style="margin-top: 20px; text-align: center; color: #721c24;">
+                        <p><strong>Incomplete Data:</strong> ${beceResult.remark}</p>
+                    </div>
+                `;
+            }
+
+            individualReportContainer.innerHTML = reportHTML;
+        }
+
+        // Download general report
+        function downloadGeneralReport() {
+            if (reportContainer.innerHTML === '') {
+                alert('Please generate the report first.');
+                return;
+            }
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>General Report - THE LIVING SPRING SCHOOL</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #000; padding: 10px; text-align: center; }
+                        th { background-color: #f0f0f0; }
+                        .report-header { text-align: center; margin-bottom: 30px; }
+                        .grade-1 { background-color: #d4edda; }
+                        .grade-2 { background-color: #c3e6cb; }
+                        .grade-3 { background-color: #ffeaa7; }
+                        .grade-4 { background-color: #ffdc7e; }
+                        .grade-5 { background-color: #fff3cd; }
+                        .grade-6 { background-color: #f8d7da; }
+                        .grade-7 { background-color: #f1b0b7; }
+                        .grade-8 { background-color: #e9ecef; }
+                        .grade-9 { background-color: #e2e3e5; }
+                    </style>
+                </head>
+                <body>
+                    <div class="report-header">
+                        <h1>THE LIVING SPRING SCHOOL</h1>
+                        <h2>BECE November 2025 Mock Examination Results</h2>
+                    </div>
+                    ${reportContainer.innerHTML}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Download individual report
+        function downloadIndividualReport() {
+            if (individualReportContainer.innerHTML === '') {
+                alert('Please generate an individual report first.');
+                return;
+            }
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Individual Report - THE LIVING SPRING SCHOOL</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #000; padding: 10px; text-align: center; }
+                        th { background-color: #f0f0f0; }
+                        .report-header { text-align: center; margin-bottom: 30px; }
+                        .grade-1 { background-color: #d4edda; }
+                        .grade-2 { background-color: #c3e6cb; }
+                        .grade-3 { background-color: #ffeaa7; }
+                        .grade-4 { background-color: #ffdc7e; }
+                        .grade-5 { background-color: #fff3cd; }
+                        .grade-6 { background-color: #f8d7da; }
+                        .grade-7 { background-color: #f1b0b7; }
+                        .grade-8 { background-color: #e9ecef; }
+                        .grade-9 { background-color: #e2e3e5; }
+                    </style>
+                </head>
+                <body>
+                    ${individualReportContainer.innerHTML}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Initialize the app when the page loads
+        window.addEventListener('DOMContentLoaded', init);
+        
+        // Reset stars when mouse leaves the stars container
+        document.querySelector('.stars').addEventListener('mouseleave', resetStars);
+    </script>
+</body>
+</html>
