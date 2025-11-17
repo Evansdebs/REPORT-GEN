@@ -567,7 +567,7 @@
         </div>
         <h1>OneReal Report Generator</h1>
         <p>Creating professional student reports</p>
-        <p>Developer: Evans Debrah </p>
+        <p><strong>Developer:</strong> Evans Debrah</p>
     </div>
 
     <!-- Developer Screen -->
@@ -576,8 +576,8 @@
             <div class="developer-avatar">
                 <i class="fas fa-user-tie"></i>
             </div>
-            <h2 class="developer-name">ONEREAL IT</h2>
-            <p class="developer-title">DEVELOPMENT</p>
+            <h2 class="developer-name">Evans Debrah</h2>
+            <p class="developer-title">Full Stack Developer</p>
             
             <div class="rating-section">
                 <p class="rating-title">Rate the Developer</p>
@@ -600,7 +600,7 @@
         <div class="container">
             <header>
                 <h1>OneReal Report Generator</h1>
-                <p>THE LIVING SPRING SCHOOL - BECE November 2025 Mock - BASIC 9</p>
+                <p>THE LIVING SPRING SCHOOL - BECE November 2025 Mock</p>
             </header>
 
             <div class="tabs">
@@ -652,7 +652,7 @@
                 <div class="card">
                     <div class="report-header">
                         <h1>THE LIVING SPRING SCHOOL</h1>
-                        <h2>BECE November 2025 Mock Examination Results - BASIC 9</h2>
+                        <h2>BECE November 2025 Mock Examination Results</h2>
                     </div>
                     <button class="btn" id="generateReport">Generate General Report</button>
                     <button class="btn btn-success" id="downloadReport">Download Report</button>
@@ -685,7 +685,7 @@
     </div>
 
     <script>
-        // Define subjects and grading system
+        // Define subjects and grading system - UPDATED WITH CREATIVE ARTS
         const subjects = [
             "English Language", 
             "Mathematics", 
@@ -695,7 +695,8 @@
             "French", 
             "Asante Twi", 
             "R.M.E", 
-            "Career Technology"
+            "Career Technology",
+            "Creative Arts"
         ];
 
         const gradingSystem = [
@@ -748,7 +749,7 @@
         const downloadIndividualBtn = document.getElementById('downloadIndividual');
         const individualReportContainer = document.getElementById('individualReportContainer');
 
-        // Subject icons
+        // Subject icons - UPDATED WITH CREATIVE ARTS ICON
         const subjectIcons = {
             "English Language": "fa-language",
             "Mathematics": "fa-calculator",
@@ -758,7 +759,8 @@
             "French": "fa-flag",
             "Asante Twi": "fa-comments",
             "R.M.E": "fa-pray",
-            "Career Technology": "fa-tools"
+            "Career Technology": "fa-tools",
+            "Creative Arts": "fa-palette"
         };
 
         // Rating messages based on stars
@@ -1317,11 +1319,11 @@
             // Calculate BECE overall grade
             const beceResult = calculateBECEGrade(studentId);
 
-            // Generate individual report HTML
+            // Generate individual report HTML (clean without logos)
             let reportHTML = `
                 <div class="report-header">
                     <h1>THE LIVING SPRING SCHOOL</h1>
-                    <h2>BECE November 2025 Mock Examination Results (BASIC 9)</h2>
+                    <h2>BECE November 2025 Mock Examination Results</h2>
                     <h3>Individual Student Report</h3>
                 </div>
                 <div style="margin-bottom: 30px;">
